@@ -147,12 +147,7 @@
   .navlinks a{text-decoration:none; color:var(--tinta-suave); transition:color .2s;}
   .navlinks a:hover{color:var(--vinho);}
   .nav-toggle{display:none; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--tinta);}
-  /* Mobile CTA button */
-  .hero-cinema-cta-mobile { display: none; }
-  @media (max-width: 760px) {
-    .hero-cinema-cta-mobile { display: block; }
-    .hero-cinema-cta { display: none !important; }
-  }
+  @media (max-width:760px){
     .navlinks{
       position:absolute; top:100%; left:0; right:0;
       flex-direction:column; background:var(--areia); padding:18px 28px;
@@ -301,7 +296,6 @@
   @keyframes pulse{0%,100%{opacity:.25;} 50%{opacity:.9;}}
 
   @media (max-width:760px){
-  /* Mobile CTA button */
     .hero-cinema-content{padding-bottom:76px; text-align:center;}
     .hero-cinema-title{font-size:clamp(2.6rem,12vw,4rem); line-height:1.04; text-align:center;}
     .hero-cinema-title .name{display:block;}
@@ -329,7 +323,6 @@
   .music-toggle.vinho:hover{background:rgba(89,14,42,0.25); border-color:var(--vinho-claro); box-shadow:0 0 14px rgba(89,14,42,0.4);}
   @keyframes musicSpin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
   @media (max-width:760px){
-  /* Mobile CTA button */
     .music-toggle{right:16px; bottom:16px; width:46px; height:46px;}
   }
 
@@ -381,7 +374,6 @@
   .divider-seal.seen .seal img{opacity:1; transform:translateY(0);}
 
   @media (max-width:760px){
-  /* Mobile CTA button */
     .divider-seal{min-height:72px;}
   }
   section.alt .divider-seal .line.left{background:linear-gradient(to right, transparent 0%, var(--terracota) 50%, var(--vinho) 100%);}
@@ -420,7 +412,6 @@
 
   section{padding:64px 0; position:relative;}
   @media (max-width:760px){
-  /* Mobile CTA button */
     section{padding:44px 0;}
   }
   section.alt{background:rgba(250,243,228,0.2);}
@@ -471,8 +462,7 @@
   .map-routes-btn:hover{background:var(--branco); color:var(--tinta-suave); box-shadow:0 4px 14px -6px rgba(85,91,58,0.35);}
   .map-routes-btn:active{transform:scale(.97);}
   #copyEnderecoMsg{margin-top:8px; font-size:0.85rem; color:var(--verde-funda); min-height:1.2em;}
-@media (max-width:760px){
-  /* Mobile CTA button */.venue-grid{grid-template-columns:1fr;}}
+@media (max-width:760px){.venue-grid{grid-template-columns:1fr;}}
 
 /* ÍCONES 3D PREMIUM */
 .icon-3d{
@@ -540,7 +530,6 @@
   .gallery-item:nth-child(3n){background:linear-gradient(150deg,var(--terracota) 0%, var(--verde-funda) 100%);}
   .gallery-item:hover{transform:scale(1.05); opacity:1;}
   @media (max-width:760px){
-  /* Mobile CTA button */
     .gallery-grid{
       display:flex; flex-direction:row; flex-wrap:nowrap;
       overflow-x:auto; scroll-snap-type:x mandatory;
@@ -605,8 +594,7 @@
   .info-list .item{font-size:0.92rem;}
   .info-list .item .ico{font-size:1.4rem; margin-bottom:8px; display:block;}
   .info-list .item .lbl{font-weight:600; display:block; margin-bottom:4px;}
-  @media (max-width:760px){
-  /* Mobile CTA button */.dress-card{grid-template-columns:1fr;} .info-list{grid-template-columns:1fr;}}
+  @media (max-width:760px){.dress-card{grid-template-columns:1fr;} .info-list{grid-template-columns:1fr;}}
 
   /* PRESENTES */
   .gifts-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
@@ -625,8 +613,7 @@
     margin-top:14px; font-family:monospace; background:var(--areia-funda); padding:8px 12px;
     border-radius:8px; font-size:0.82rem; word-break:break-all;
   }
-  @media (max-width:760px){
-  /* Mobile CTA button */.gifts-grid{grid-template-columns:1fr;}}
+  @media (max-width:760px){.gifts-grid{grid-template-columns:1fr;}}
 
   /* CÁPSULA DO TEMPO + RSVP */
   .capsula-rsvp{
@@ -736,7 +723,6 @@
 }
 .arcade-card .arcade-text p{margin-top:10px; color:rgba(255,255,255,0.85); font-size:0.98rem;}
 @media (max-width:760px){
-  /* Mobile CTA button */
   .arcade-card{flex-direction:column; align-items:flex-start; padding:32px;}
 }
 
@@ -818,7 +804,6 @@
 .pin-foto img{width:100%; height:100%; object-fit:cover;}
 .mapa-pin:hover .pin-foto{opacity:1; visibility:visible;}
 @media (max-width:760px){
-  /* Mobile CTA button */
   .mapa-texto-sobre{padding:10px 16px;}
   .mapa-texto-sobre h2{font-size:1.1rem;}
   .pin-dot{width:10px; height:10px;}
@@ -971,17 +956,13 @@
     <h1 class="hero-cinema-title reveal"><span class="name name-a">Natália</span><span class="amp" aria-hidden="true">&amp;</span><span class="name name-b">Anderson</span></h1>
     
     <div class="data-destaque-wrap reveal" style="text-align:center; margin:24px 0 34px;"><span class="data-destaque-linha" style="text-shadow:0 0 8px #fff, 0 0 16px #fff, 0 2px 4px rgba(0,0,0,0.3);">18 de junho de 2027</span></div>
-    <div class="hero-cinema-cta reveal"><a href="#confirmar" class="btn-magnetic btn-magnetic--fill" data-magnetic><span>Confirmar presença</span></a></div>
+    
   </div>
 
   <div class="scroll-cue"><span>role</span><span class="line"></span></div>
 </header>
 
-
-<!-- Mobile CTA button (shown only on mobile) -->
-<div class="hero-cinema-cta-mobile reveal" style="display:none; text-align:center; padding:0 28px 24px;">
-  <a href="#confirmar" class="btn-magnetic btn-magnetic--fill" data-magnetic><span>Confirmar presença</span></a>
-</div>
+<div class="hero-cta-before-countdown reveal" style="text-align:center; padding:48px 28px 24px;"><a href="#confirmar" class="btn-magnetic btn-magnetic--fill" data-magnetic><span>Confirmar presença</span></a></div>
 <!-- CONTAGEM REGRESSIVA -->
 <section class="countdown-section">
   <div class="wrap">
