@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="./monograma.png">
+<title>Telão — Natália & Anderson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --areia:#FAF3E4;
+    --tinta:#555B3A;
+    --tinta-suave:#7D8461;
+    --dourado:#590E2A;
+  }
+  *{box-sizing:border-box; margin:0;}
+  html,body{height:100%; overflow:hidden; background:#14170d;}
+  body{font-family:'Jost',sans-serif; color:var(--tinta);}
+  body.sem-mouse{cursor:none;}
+
+  /* FOTOS E VÍDEOS */
+  .slide{position:fixed; inset:0; overflow:hidden; opacity:0; transition:opacity 1.2s ease;}
+  .slide.visivel{opacity:1;}
+  /* Fundo desfocado da própria foto, para foto em pé não ficar com faixas pretas */
+  .slide .fundo{
+    position:absolute; inset:-6%; width:112%; height:112%;
+    filter:blur(28px) brightness(.5) saturate(1.1);
+  }
+  .slide .midia{position:absolute; inset:0; width:100%; height:100%; object-fit:contain;}
+  .slide img.midia{animation:aproxima var(--tempo,8s) linear both;}
+  @keyframes aproxima{from{transform:scale(1);} to{transform:scale(1.035);}}
+  @media (prefers-reduced-motion: reduce){ .slide img.midia{animation:none;} }
+
+  /* CANTOS */
+  .canto{position:fixed; z-index:5; bottom:2.4vh; transition:opacity .8s ease;}
+  .selo{
+    left:1.3vw; width:7.6vw; height:7.6vw; border-radius:50%;
+    background:var(--areia); display:flex; align-items:center; justify-content:center;
+  }
+  .selo img{width:92%;}
+  .convite{
+    right:1.3vw; width:10vw; padding:.6vw .6vw .7vw; border-radius:.8vw;
+    background:var(--areia); text-align:center;
+  }
+  .convite svg{display:block; width:100%; height:auto;}
+  .convite p{font-size:1.05vw; font-weight:600; line-height:1.2; margin-top:.4vw;}
+  .nova{
+    position:fixed; z-index:5; top:3.4vh; left:1.3vw; transform:translateY(-2vh);
+    padding:.5vw 1.6vw .6vw; border-radius:99px; background:var(--dourado); color:#fff;
+    font-family:'Fraunces',serif; font-style:italic; font-size:1.7vw;
+    opacity:0; transition:opacity .8s ease, transform .8s ease;
+  }
+  .nova.visivel{opacity:1; transform:none;}
+
+  /* TELA DE ESPERA (enquanto não chega nenhuma foto) */
+  .espera{
+    position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; gap:7vw;
+    background:linear-gradient(rgba(250,243,228,.88),rgba(250,243,228,.88)), url('fundo.jpeg') center/cover, var(--areia);
+    transition:opacity 1.2s ease, visibility 1.2s;
+  }
+  .espera.oculta{opacity:0; visibility:hidden;}
+  .espera .texto{max-width:42vw;}
+  .espera .texto img{width:13vw; margin:0 0 1vw -2.4vw; display:block;}
+  .espera h1{font-family:'Fraunces',serif; font-weight:500; font-size:5vw; line-height:1.05; letter-spacing:-.01em;}
+  .espera .texto p{font-size:1.9vw; line-height:1.4; margin-top:1.8vw;}
+  .espera .qr{width:25vw; padding:1vw; background:#fff; border-radius:1.4vw;}
+  .espera .qr svg{display:block; width:100%; height:auto;}
+
+  /* CONTROLES (só aparecem ao mexer o mouse) */
+  .controles{
+    position:fixed; z-index:20; top:20px; right:20px; display:flex; gap:10px;
+    transition:opacity .3s ease;
+  }
+  .sem-mouse .controles{opacity:0; pointer-events:none;}
+  .controles button{
+    font:500 16px 'Jost',sans-serif; color:var(--tinta); background:var(--areia);
+    border:1px solid var(--tinta); border-radius:99px; padding:10px 20px; cursor:pointer;
+  }
+  .controles button:hover{background:#fff;}
+  .controles button:focus-visible{outline:3px solid var(--dourado); outline-offset:2px;}
+  .aviso{
+    position:fixed; z-index:20; top:80px; right:20px; max-width:380px; padding:10px 18px; border-radius:12px;
+    background:var(--areia); font-size:16px; opacity:0; pointer-events:none; transition:opacity .3s ease;
+  }
+  .aviso.visivel{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="palco"></div>
+
+<div class="nova" id="nova">Acabou de chegar</div>
+<div class="canto selo" id="selo"><img src="./monograma.png" alt="Natália & Anderson"></div>
+<div class="canto convite" id="convite"><span class="lugar-qr"></span><p>Envie a sua foto</p></div>
+
+<div class="espera" id="espera">
+  <div class="texto">
+    <img src="./monograma.png" alt="">
+    <h1>Sua foto aparece aqui</h1>
+    <p>Aponte a câmera do celular para o código e envie suas fotos e vídeos da festa.</p>
+  </div>
+  <div class="qr"><span class="lugar-qr"></span></div>
+</div>
+
+<div class="controles">
+  <button id="btnTela" type="button">Tela cheia</button>
+  <button id="btnPausa" type="button">Pausar</button>
+  <button id="btnProxima" type="button">Próxima</button>
+  <button id="btnEsconder" type="button">Esconder esta</button>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<!-- QR code fixo: leva direto para https://nataliaeanderson.com.br/fotos.html -->
+<template id="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h2m2 0h1m1 0h1m1 0h5m1 0h7M2 3.5h1m5 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m2 0h4m2 0h1m3 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m3 0h7m2 0h1m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h1m2 0h1m1 0h1m1 0h4m2 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h2m4 0h1m1 0h2m1 0h2M2 10.5h1m1 0h2m1 0h3m2 0h2m2 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2M2 11.5h1m1 0h1m4 0h1m1 0h1m2 0h2m2 0h9m3 0h1M2 12.5h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h2M2 13.5h3m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m5 0h1M2 14.5h4m1 0h2m3 0h1m2 0h2m2 0h1m7 0h2M3 15.5h4m3 0h2m1 0h2m2 0h3m1 0h1m2 0h1m3 0h3M4 16.5h1m1 0h1m1 0h1m2 0h1m1 0h4m1 0h2m1 0h1m6 0h3M4 17.5h1m1 0h1m2 0h2m3 0h1m3 0h1m3 0h1m2 0h2m2 0h1M2 18.5h1m2 0h1m1 0h2m1 0h1m3 0h2m4 0h1m1 0h2m2 0h2m1 0h1M3 19.5h1m3 0h1m2 0h1m1 0h1m4 0h1m1 0h1m2 0h1m2 0h1m1 0h3M2 20.5h1m3 0h6m1 0h1m2 0h4m3 0h1m1 0h2m1 0h1M4 21.5h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h5m1 0h1m1 0h1m2 0h1M3 22.5h1m1 0h1m2 0h1m2 0h4m1 0h5m1 0h7M10 23.5h1m1 0h1m2 0h1m3 0h2m1 0h1m3 0h5M2 24.5h7m1 0h1m3 0h1m4 0h4m1 0h1m1 0h2m1 0h1M2 25.5h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m3 0h2M2 26.5h1m1 0h3m1 0h1m3 0h2m3 0h4m1 0h5m1 0h3M2 27.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h3m2 0h3m1 0h3m2 0h1M2 28.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m3 0h1m2 0h1m1 0h1M2 29.5h1m5 0h1m2 0h2m3 0h1m3 0h1m1 0h1m4 0h1m1 0h1M2 30.5h7m1 0h2m3 0h1m4 0h4m2 0h1m2 0h1"/></svg></template>
+
+<script>
+  // ===== AJUSTES (pode mudar os números) =====
+  const SEGUNDOS_POR_FOTO = 8;
+  const MAX_SEGUNDOS_VIDEO = 30;    // vídeo mais longo que isso é cortado e passa para o próximo
+  const SEGUNDOS_ENTRE_BUSCAS = 20; // de quanto em quanto tempo procura fotos novas
+
+  // O mesmo endereço usado em fotos.html. Esta página só lê a lista, nunca grava nada.
+  const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbypL1nyxU6hNOtw8brrhWlynwM96YEjbYXqsn1JfS9W2_X8ZLZHeJG4Zb-bYAwHgwUO/exec';
+
+  // telao.html?demo mostra as fotos do próprio site, para testar sem depender dos convidados
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  const FOTOS_DEMO = ['proposta.jpeg', 'foto1.jpeg', 'foto2.jpeg', 'foto3.jpeg', 'foto4.jpeg', 'foto5.jpeg', 'foto6.jpeg'];
+
+  const $ = (id) => document.getElementById(id);
+  const esperar = (ms) => new Promise(r => setTimeout(r, ms));
+
+  document.querySelectorAll('.lugar-qr').forEach(el => el.replaceWith($('qr').content.cloneNode(true)));
+
+  // ===== ESTADO =====
+  let lista = [];              // todos os endereços que estão na planilha
+  let novas = [];              // chegaram agora: passam na frente
+  let rodada = [];             // o que falta mostrar na rodada atual
+  let primeiraBusca = true;
+  let vaziasSeguidas = 0;
+  let atual = null;            // slide na tela
+  let pausado = false;
+  let pular = null;            // encerra o slide atual antes da hora
+  const falhas = new Map();    // endereço -> quando pode tentar de novo
+  let escondidas = new Set();
+  try { escondidas = new Set(JSON.parse(localStorage.getItem('telao-escondidas') || '[]')); } catch (e) {}
+
+  // ===== ENDEREÇOS NO CLOUDINARY =====
+  const ehVideo = (u) => /\/video\/upload\//.test(u);
+  // Cada mídia tem uma versão leve e, se ela falhar, o arquivo original.
+  // f_auto também converte HEIC (iPhone), que o Chrome não abre.
+  function versoes(u) {
+    if (ehVideo(u)) {
+      const leve = u.replace('/video/upload/', '/video/upload/vc_h264,q_auto,w_1280,h_1280,c_limit/')
+                    .replace(/\.[a-z0-9]+(\?.*)?$/i, '.mp4');
+      return [leve, u];
+    }
+    const leve = u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1920,h_1920,c_limit/');
+    return leve === u ? [u] : [leve, u];
+  }
+
+  // ===== BUSCA DE FOTOS NOVAS =====
+  async function buscar() {
+    if (DEMO) { receber(FOTOS_DEMO.map(f => new URL(f, location.href).href)); return; }
+    const corta = new AbortController();
+    const limite = setTimeout(() => corta.abort(), 30000);
+    try {
+      const r = await fetch(URL_APPS_SCRIPT + '?acao=fotos', { cache: 'no-store', signal: corta.signal });
+      const dados = await r.json();
+      if (!Array.isArray(dados)) throw new Error('resposta inesperada');
+      receber(dados.map(f => f && f.url).filter(u => /^https:\/\//.test(u || '')));
+    } catch (e) {
+      // Sem internet: continua passando o que já tem e tenta de novo na próxima busca
+      console.warn('Não foi possível buscar as fotos:', e);
+      if (!lista.length) avisar('Sem conexão com a lista de fotos. Tentando de novo…');
+    } finally {
+      clearTimeout(limite);
+    }
+  }
+
+  function receber(urls) {
+    urls = [...new Set(urls)];
+    // Uma resposta vazia isolada pode ser erro; só esvazia o telão se ela se repetir
+    if (!urls.length && lista.length && ++vaziasSeguidas < 3) return;
+    if (urls.length) vaziasSeguidas = 0;
+
+    const conhecidas = new Set(lista);
+    const chegaram = urls.filter(u => !conhecidas.has(u));
+    lista = urls;
+    if (!primeiraBusca) novas.push(...chegaram);
+    primeiraBusca = false;
+    // Linha apagada na planilha sai do telão
+    const ainda = new Set(urls);
+    novas = novas.filter(u => ainda.has(u));
+    rodada = rodada.filter(u => ainda.has(u));
+  }
+
+  async function buscarSempre() {
+    for (;;) { await buscar(); await esperar(SEGUNDOS_ENTRE_BUSCAS * 1000); }
+  }
+
+  // ===== ESCOLHA DO PRÓXIMO =====
+  const liberada = (u) => !escondidas.has(u) && !(falhas.get(u) > Date.now());
+
+  function escolher() {
+    while (novas.length) {
+      const u = novas.shift();
+      if (liberada(u)) { rodada = rodada.filter(x => x !== u); return { url: u, nova: true }; }
+    }
+    for (let volta = 0; volta < 2; volta++) {
+      while (rodada.length) {
+        const u = rodada.shift();
+        if (liberada(u)) return { url: u, nova: false };
+      }
+      // Rodada nova, em ordem embaralhada e sem repetir logo a que está na tela
+      rodada = lista.slice();
+      for (let i = rodada.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rodada[i], rodada[j]] = [rodada[j], rodada[i]];
+      }
+      if (atual && rodada.length > 1 && rodada[0] === atual.url) rodada.push(rodada.shift());
+    }
+    return null;
+  }
+
+  // ===== CARREGAMENTO =====
+  function carregar(url, endereco) {
+    return new Promise((ok, erro) => {
+      const video = ehVideo(url);
+      const m = document.createElement(video ? 'video' : 'img');
+      const limite = setTimeout(() => falhou('demorou demais'), video ? 45000 : 25000);
+      function falhou(motivo) {
+        clearTimeout(limite);
+        m.onerror = null;
+        m.removeAttribute('src');
+        if (video) m.load();
+        erro(new Error(motivo));
+      }
+      m.className = 'midia';
+      m.onerror = () => falhou('não abriu');
+      const pronto = () => { clearTimeout(limite); m.onerror = null; ok(m); };
+      if (video) {
+        m.muted = true; m.defaultMuted = true; m.playsInline = true; m.preload = 'auto';
+        // Som sem imagem: formato que este navegador não sabe mostrar
+        m.oncanplay = () => { m.oncanplay = null; m.videoWidth ? pronto() : falhou('sem imagem'); };
+      } else {
+        m.alt = '';
+        m.onload = pronto;
+      }
+      m.src = endereco;
+    });
+  }
+
+  async function preparar(item) {
+    for (const endereco of versoes(item.url)) {
+      try {
+        const m = await carregar(item.url, endereco);
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+        slide.style.setProperty('--tempo', (SEGUNDOS_POR_FOTO + 2) + 's');
+        // Miniatura ampliada e desfocada: leve para o notebook
+        const fundo = document.createElement('canvas');
+        fundo.className = 'fundo'; fundo.width = 64; fundo.height = 36;
+        const l = m.videoWidth || m.naturalWidth, a = m.videoHeight || m.naturalHeight;
+        const e = Math.max(64 / l, 36 / a);
+        fundo.getContext('2d').drawImage(m, (64 - l * e) / 2, (36 - a * e) / 2, l * e, a * e);
+        slide.append(fundo, m);
+        falhas.delete(item.url);
+        return { ...item, slide, midia: m };
+      } catch (e) { console.warn('Mídia não carregou:', endereco, e.message); }
+    }
+    // Vídeo recém-enviado pode ainda estar sendo convertido: tenta de novo daqui a 2 minutos
+    falhas.set(item.url, Date.now() + 120000);
+    return null;
+  }
+
+  // ===== EXIBIÇÃO =====
+  function tirar(s) {
+    if (!s) return;
+    s.slide.classList.remove('visivel');
+    setTimeout(() => {
+      if (s.midia.tagName === 'VIDEO') { s.midia.pause(); s.midia.removeAttribute('src'); s.midia.load(); }
+      s.slide.remove();
+    }, 1400);
+  }
+
+  function mostrar(s) {
+    const anterior = atual;
+    atual = s;
+    $('palco').append(s.slide);
+    s.slide.offsetWidth; // garante a transição
+    s.slide.classList.add('visivel');
+    if (s.midia.tagName === 'VIDEO') s.midia.play().catch(() => {});
+    $('nova').classList.toggle('visivel', s.nova);
+    $('espera').classList.add('oculta');
+    // A anterior só sai depois que a nova cobriu a tela, para não piscar
+    if (anterior) setTimeout(() => tirar(anterior), 1200);
+  }
+
+  function voltarParaEspera() {
+    $('espera').classList.remove('oculta');
+    $('nova').classList.remove('visivel');
+    tirar(atual);
+    atual = null;
+  }
+
+  // Termina quando acaba o tempo da foto, o vídeo, ou alguém aperta "Próxima"
+  function tempoDoSlide(s) {
+    return new Promise(fim => {
+      const video = s.midia.tagName === 'VIDEO' ? s.midia : null;
+      let restante = SEGUNDOS_POR_FOTO * 1000;
+      if (video) {
+        const d = isFinite(video.duration) ? video.duration : MAX_SEGUNDOS_VIDEO;
+        video.loop = d < 5; // vídeo muito curto repete até completar 5 segundos
+        restante = Math.min(Math.max(d, 5), MAX_SEGUNDOS_VIDEO) * 1000;
+      }
+      let antes = Date.now();
+      const relogio = setInterval(() => {
+        const agora = Date.now();
+        if (!pausado) restante -= agora - antes;
+        antes = agora;
+        if (restante <= 0) acabar();
+      }, 200);
+      function acabar() { clearInterval(relogio); pular = null; fim(); }
+      pular = acabar;
+    });
+  }
+
+  async function proximoPronto() {
+    for (;;) {
+      const item = escolher();
+      if (!item) return null;
+      const s = await preparar(item);
+      if (s) return s;
+    }
+  }
+
+  async function passar() {
+    let seguinte = null;
+    for (;;) {
+      // Uma foto nova passa na frente da que já estava preparada
+      if (seguinte && !seguinte.nova && novas.some(liberada)) {
+        rodada.unshift(seguinte.url);
+        seguinte = null;
+      }
+      if (seguinte && !(liberada(seguinte.url) && lista.includes(seguinte.url))) seguinte = null;
+      const s = seguinte || await proximoPronto();
+      if (!s) {
+        if (atual && !(liberada(atual.url) && lista.includes(atual.url))) voltarParaEspera();
+        await esperar(1000);
+        continue;
+      }
+      if (atual && s.url === atual.url && lista.length === 1 && s.midia.tagName !== 'VIDEO') {
+        // Só existe uma foto: deixa ela parada na tela em vez de trocar por ela mesma
+        $('nova').classList.remove('visivel');
+        seguinte = null;
+        await tempoDoSlide(atual);
+        continue;
+      }
+      mostrar(s);
+      [seguinte] = await Promise.all([proximoPronto(), tempoDoSlide(s)]);
+    }
+  }
+
+  // ===== CONTROLES =====
+  let fechaAviso;
+  function avisar(texto) {
+    $('aviso').textContent = texto;
+    $('aviso').classList.add('visivel');
+    clearTimeout(fechaAviso);
+    fechaAviso = setTimeout(() => $('aviso').classList.remove('visivel'), 4000);
+  }
+
+  function telaCheia() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => avisar('Aperte F11 para tela cheia.'));
+  }
+  function pausar() {
+    pausado = !pausado;
+    $('btnPausa').textContent = pausado ? 'Continuar' : 'Pausar';
+    if (atual && atual.midia.tagName === 'VIDEO') pausado ? atual.midia.pause() : atual.midia.play().catch(() => {});
+  }
+  function proxima() { if (pausado) pausar(); if (pular) pular(); }
+  function guardarEscondidas() {
+    try { localStorage.setItem('telao-escondidas', JSON.stringify([...escondidas])); } catch (e) {}
+  }
+  function esconder() {
+    if (!atual) return;
+    escondidas.add(atual.url);
+    guardarEscondidas();
+    voltarParaEspera();
+    proxima();
+    avisar('Escondida deste telão. Aperte R para trazer de volta todas as escondidas.');
+  }
+  function restaurar() {
+    escondidas.clear();
+    guardarEscondidas();
+    avisar('Todas as fotos escondidas voltaram.');
+  }
+
+  $('btnTela').onclick = telaCheia;
+  $('btnPausa').onclick = pausar;
+  $('btnProxima').onclick = proxima;
+  $('btnEsconder').onclick = esconder;
+  document.addEventListener('fullscreenchange', () => {
+    $('btnTela').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const acoes = { f: telaCheia, ' ': pausar, arrowright: proxima, delete: esconder, r: restaurar };
+    const acao = acoes[e.key.toLowerCase()];
+    if (acao) { e.preventDefault(); acao(); }
+  });
+
+  // Mouse e botões somem depois de 3 segundos parados
+  let mouseParado;
+  function mexeu() {
+    document.body.classList.remove('sem-mouse');
+    clearTimeout(mouseParado);
+    mouseParado = setTimeout(() => {
+      document.body.classList.add('sem-mouse');
+      if (document.activeElement) document.activeElement.blur();
+    }, 3000);
+  }
+  document.addEventListener('mousemove', mexeu);
+  mexeu();
+
+  // Pede ao computador para não apagar a tela enquanto o telão estiver aberto
+  async function manterTelaAcesa() {
+    try { await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) manterTelaAcesa(); });
+  manterTelaAcesa();
+
+  buscarSempre();
+  passar();
+</script>
+</body>
+</html>
